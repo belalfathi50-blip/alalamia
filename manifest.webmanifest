@@ -1,0 +1,18 @@
+{
+  "name": "العالمية للدعاية والإعلان",
+  "short_name": "العالمية",
+  "description": "العالمية للدعاية والإعلان - اختار خدماتك واطلب عرض سعر",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffc61a",
+  "theme_color": "#ffc61a",
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
