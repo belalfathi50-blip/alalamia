@@ -6,6 +6,7 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d }
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
 const keys = Object.keys(S);
 const find = (k, n) => S[k]?.rows.find(r => r[0] === n);
+const price = id => { const p = PRICES[id]; return p ? `يبدأ من <b>${p[0].toLocaleString('en-US')}</b> جنيه${p[1] ? ' ' + p[1] : ''}` : id.startsWith('signs|') ? 'السعر بعد المعاينة' : 'السعر حسب المطلوب' };
 const LBL = { hot: '<span class="lbl star">★ ابدأ بيه</span>', new: '<span class="lbl new">جديد</span>' };
 $('yr').textContent = new Date().getFullYear();
 
@@ -16,7 +17,7 @@ $('tickTr').innerHTML = tick.repeat(4);
 // ===== الأقسام والخدمات =====
 $('ctiles').innerHTML = keys.map((k, i) => { const s = S[k]; return `<a style="--i:${i}" class="ctile${s.img ? '' : ' np'}" href="#c-${k}">${s.img ? `<img src="${IMG + s.img}.webp" alt="" loading="lazy">` : `<svg class="big" aria-hidden="true"><use href="#${s.ic}"/></svg>`}<i class="no">${i + 1}</i><b>${s.t}</b><small>${s.d}</small></a>` }).join('');
 $('tabs').innerHTML = keys.map(k => `<a class="tab" href="#c-${k}" data-k="${k}">${S[k].t}</a>`).join('');
-$('cats').innerHTML = keys.map(k => { const s = S[k]; return `<div class="cat" id="c-${k}" data-k="${k}"><div class="chd"><div class="cic">${ico(s.ic)}</div><div><h3>${s.t}</h3><p>${s.d}</p></div></div><div class="items${ART[`${k}|${s.rows[0][0]}`] ? ' ar' : ''}">${s.rows.map(([n, d, t]) => `<div class="it" data-id="${k}|${n}" data-s="${(n + ' ' + d + ' ' + s.t).toLowerCase()}">${ART[`${k}|${n}`] || ''}<div class="tx"><h4>${n}${t ? LBL[t] : ''}</h4><div class="sb">${d}</div></div><button class="add" type="button"></button></div>`).join('')}</div></div>` }).join('');
+$('cats').innerHTML = keys.map(k => { const s = S[k]; return `<div class="cat" id="c-${k}" data-k="${k}"><div class="chd"><div class="cic">${ico(s.ic)}</div><div><h3>${s.t}</h3><p>${s.d}</p></div></div><div class="items${ART[`${k}|${s.rows[0][0]}`] ? ' ar' : ''}">${s.rows.map(([n, d, t]) => `<div class="it" data-id="${k}|${n}" data-s="${(n + ' ' + d + ' ' + s.t).toLowerCase()}">${ART[`${k}|${n}`] || ''}<div class="tx"><h4>${n}${t ? LBL[t] : ''}</h4><div class="sb">${d}</div><div class="prc${PRICES[`${k}|${n}`] ? '' : ' q'}">${price(`${k}|${n}`)}</div></div><button class="add" type="button"></button></div>`).join('')}</div>${PNOTE[k] ? `<p class="pn">${PNOTE[k]}</p>` : ''}</div>` }).join('');
 
 // ===== الطلب =====
 let cart = load('alm_cart', []).filter(id => find(...id.split('|')));
@@ -28,7 +29,7 @@ function sync() {
   $('cbN').textContent = cart.length;
   document.querySelectorAll('.it').forEach(el => { const on = has(el.dataset.id), b = el.querySelector('.add'); b.classList.toggle('done', on); b.innerHTML = ico(on ? 'i-check' : 'i-plus'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', (on ? 'شيل ' : 'أضف ') + el.dataset.id.split('|')[1]) });
   $('cCnt').textContent = cart.length ? 'الخدمات اللي اخترتها' : 'ابعت طلبك من غير اختيار، أو اختار من منيو الخدمات';
-  $('cList').innerHTML = cart.map((id, i) => `<div class="ci"><div class="tx"><b>${id.split('|')[1]}</b><small>${S[id.split('|')[0]].t}</small></div><button class="xbtn" data-rm="${i}" aria-label="شيل ${id.split('|')[1]}">${ico('i-x')}</button></div>`).join('') || '<a class="btn btn-line full" style="margin-top:0" href="#services" data-close>اختار من منيو الخدمات</a>';
+  $('cList').innerHTML = cart.map((id, i) => `<div class="ci"><div class="tx"><b>${id.split('|')[1]}</b><small>${S[id.split('|')[0]].t} · ${price(id).replace(/<\/?b>/g, '')}</small></div><button class="xbtn" data-rm="${i}" aria-label="شيل ${id.split('|')[1]}">${ico('i-x')}</button></div>`).join('') || '<a class="btn btn-line full" style="margin-top:0" href="#services" data-close>اختار من منيو الخدمات</a>';
   drawPack();
 }
 function toggle(id) { const on = has(id); cart = on ? cart.filter(x => x !== id) : [...cart, id]; sync(); toast(on ? 'اتشالت من طلبك' : `✓ ${id.split('|')[1]} اتضافت لطلبك`) }
