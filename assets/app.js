@@ -154,7 +154,7 @@ sync();
     setTimeout(() => [...odo.children].forEach((e, k) => { e.firstChild.style.transform = `translateY(${-10 * d[k]}%)` }), 60);
   };
   show(0);
-  if (VISITS.hit) {
+  if (VISITS.hit && location.hostname === VISITS.host) { // يعد على اللينك العام بس
     let seen; try { seen = sessionStorage.getItem('alm_v') } catch {}
     fetch(seen ? VISITS.get : VISITS.hit).then(r => r.ok ? r.json() : null).then(d => {
       const n = Number(d && (d.value ?? d.count)); if (!(n > 0)) throw Error('no count');

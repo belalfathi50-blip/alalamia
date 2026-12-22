@@ -1,7 +1,7 @@
 // ===== رقم الواتساب وروابط التواصل =====
 const WA_NUM = '201126494911';
-// عداد الزيارات: يتحط هنا لينك خدمة العد بعد نشر الموقع على لينك عام (hit يزوّد زيارة، get يقرا الرقم)
-const VISITS = { hit: '', get: '' };
+// عداد الزيارات: hit يزوّد زيارة، get يقرا الرقم، host هو اللينك الوحيد اللي بيتعد عليه
+const VISITS = { host: 'belalfathi50-blip.github.io', hit: 'https://abacus.jasoncameron.dev/hit/v421e83d2064552e9/site', get: 'https://abacus.jasoncameron.dev/get/v421e83d2064552e9/site' };
 const TIKTOK = 'https://www.tiktok.com/@belalfathi30';
 
 // ===== الخدمات — ضيف أو عدّل هنا =====
