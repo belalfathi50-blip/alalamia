@@ -1,4 +1,4 @@
-const C='alalamia-v13';
+const C='alalamia-v14';
 const CORE=['./','index.html','assets/services-data.js','assets/art.js','assets/app.js','assets/fonts/tajawal-500.woff2','assets/fonts/tajawal-800.woff2','assets/fonts/bebas.woff2','assets/img/pole-logo.webp','assets/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
