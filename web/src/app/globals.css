@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/* الألوان مأخوذة من الشعار: الشريط الأسود، والبنرات الأصفر والأبيض والأزرق */
+@theme {
+  --color-ink: #16171c;
+  --color-ink-2: #24262e;
+  --color-paper: #f4f5f7;
+  --color-sun: #f9c038;
+  --color-sun-2: #ffd05c;
+  --color-cobalt: #394eaa;
+  --color-muted: #565a66;
+  --color-line: #dcdfe5;
+  --color-danger: #b3261e;
+
+  --font-sans: var(--font-alexandria), "Segoe UI", Tahoma, sans-serif;
+  --radius-sign: 4px;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --text-display: clamp(2.4rem, 0.9rem + 3.6vw, 4.2rem);
+  --text-display--line-height: 1.24;
+  --text-title: clamp(1.75rem, 1.25rem + 2.1vw, 3.125rem);
+  --text-title--line-height: 1.3;
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --text-lead--line-height: 1.85;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+    interpolate-size: allow-keywords;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.75;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--color-cobalt); outline-offset: 3px; border-radius: 2px; }
+  .on-dark :focus-visible { outline-color: var(--color-sun); }
+  ::selection { background: var(--color-sun); color: var(--color-ink); }
+  button, summary { cursor: pointer; }
+}
+
+@utility wrap {
+  width: min(1240px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+@utility section {
+  padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+}
+
+@layer components {
+  /* ---------- عمود الإنارة ---------- */
+  .pole { position: relative; flex: none; width: var(--w); height: var(--h); }
+  .pole-lamp { position: absolute; top: 0; right: -46px; width: 104px; height: 30px; }
+  .pole-post {
+    position: absolute; top: 14px; bottom: 0; right: 0; width: 11px;
+    background: linear-gradient(90deg, #8f949e, #f0f1f4 42%, #a4a8b2);
+  }
+  .pole-base { position: absolute; bottom: 0; right: -7px; width: 25px; height: 11px; border-radius: 3px 3px 0 0; background: linear-gradient(#e6e8ec, #aeb2bb); }
+  .pole-banner {
+    position: absolute; top: 58px; right: 15px; left: 0; overflow: hidden;
+    border: 2px solid var(--color-ink); background: #fff;
+    transform-origin: 100% 50%; transition: transform 0.6s var(--ease-out-soft);
+  }
+  .pole-clamp { position: absolute; right: -4px; width: 21px; height: 5px; border-radius: 2px; background: var(--color-ink); }
+  @media (hover: hover) {
+    .pole:hover .pole-banner { transform: perspective(700px) rotateY(9deg); }
+  }
+
+  /* ---------- الأسئلة ---------- */
+  .faq-item::details-content {
+    block-size: 0; overflow: hidden;
+    transition: block-size 0.35s var(--ease-out-soft), content-visibility 0.35s allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+
+  /* ---------- قائمة الموبايل ---------- */
+  .menu-sheet {
+    opacity: 0; transform: translateY(-12px);
+    transition: opacity 0.25s, transform 0.3s var(--ease-out-soft), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+  }
+  .menu-sheet[open] { opacity: 1; transform: none; }
+  @starting-style {
+    .menu-sheet[open] { opacity: 0; transform: translateY(-12px); }
+  }
+
+  .field {
+    width: 100%; min-height: 52px; padding: 0.7rem 1rem; font-size: 1rem;
+    border: 1.5px solid #8b909c; border-radius: var(--radius-sign); background: #fff; color: var(--color-ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field:hover { border-color: var(--color-ink); }
+  .field:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 3px var(--color-sun); }
+  .field[aria-invalid="true"] { border-color: var(--color-danger); }
+}
+
+/* الحركة: كلها CSS، والمحتوى ظاهر دائماً في المتصفحات التي لا تدعمها */
+@media (prefers-reduced-motion: no-preference) {
+  .page-in { animation: page-in 0.35s var(--ease-out-soft) both; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+
+  .van { animation: drive 7s cubic-bezier(0.25, 0.6, 0.3, 1) 0.3s both; }
+  @keyframes drive { from { transform: translateX(-110vw); } to { transform: none; } }
+
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    @keyframes reveal { from { transform: translateY(32px); } }
+    .street-row { animation: street linear both; animation-timeline: scroll(); animation-range: 0 700px; }
+    @keyframes street { to { transform: translateX(56px); } }
+    .draw-line { transform-origin: right; animation: draw linear both; animation-timeline: view(); animation-range: entry 40% cover 55%; }
+    @keyframes draw { from { transform: scaleX(0); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
