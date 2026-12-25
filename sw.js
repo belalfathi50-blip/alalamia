@@ -1,5 +1,5 @@
-const C='alalamia-v20';
-const CORE=['./','index.html','assets/services-data.js','assets/art.js','assets/app.js','assets/fonts/tajawal-500.woff2','assets/fonts/tajawal-800.woff2','assets/fonts/bebas.woff2','assets/img/pole-logo-3.webp','assets/img/logo-full.webp','assets/icon-192.png'];
+const C='alalamia-v21';
+const CORE=['./','index.html','assets/services-data.js','assets/art.js','assets/app.js','assets/fonts/tajawal-500.woff2','assets/fonts/tajawal-800.woff2','assets/fonts/bebas.woff2','assets/img/pole-logo-4.webp','assets/img/alalamia-logo-anim-dark.svg','assets/icon2-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
