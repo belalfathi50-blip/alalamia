@@ -1,0 +1,1 @@
+{"name": "مهدي للأسماك", "short_name": "مهدي للأسماك", "lang": "ar", "dir": "rtl", "start_url": "./", "display": "standalone", "background_color": "#ffc531", "theme_color": "#ffc531", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}], "id": "./", "scope": "./"}
