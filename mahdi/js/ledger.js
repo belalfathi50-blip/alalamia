@@ -1,7 +1,7 @@
 // المحاسبة كلها هنا: مفيش رصيد متخزن، كل الأرصدة بتتحسب من الحركات
 import{S,all,r2,r3,sum,uid,iso}from'./core.js';
 export const TYPES={cash:'دفعة نقدية',bank:'تحويل بنكي',disc:'خصم',ret:'مرتجع',adj:'تسوية حساب'},
-CTYPES={whole:'تاجر',shop:'محل سمك',rest:'مطعم',dist:'موزع'},UNITS={kg:'كجم',g:'جرام',box:'صندوق',pc:'قطعة'};
+UNITS={kg:'كجم',g:'جرام',box:'صندوق',pc:'قطعة'};
 export const live=k=>all(k).filter(r=>!r.void);
 let memo={},mv=-1;
 const once=(key,f)=>{if(mv!==S.ver){memo={};mv=S.ver}return memo[key]??=f()};

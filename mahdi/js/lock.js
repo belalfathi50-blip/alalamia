@@ -18,7 +18,7 @@ export function lock(){if(!get()||locked)return;locked=true;document.getElementB
  dlg.innerHTML=`<form autocomplete="off"><h2>${esc(S.R.biz?.name||'مهدي للأسماك')}</h2><label>كلمة السر<input class="in" type="password" id="lkp" autocomplete="current-password"></label><p class="red" id="lke" role="alert" style="margin:0" hidden></p><button class="btn">افتح</button><details class="ext"><summary>نسيت كلمة السر؟</summary><div>${h?`<p style="margin:0">التلميح: <b>${esc(h)}</b></p>`:''}<p class="mut" style="margin:0">تقدر تفتح بآخر ملف «احفظ نسخة» من الحسابات دي. الملف بيثبت إنك صاحبها بس، ومش بيغير فيها حاجة.</p><label>ملف النسخة<input class="in" type="file" id="lkf" accept=".json,application/json"></label></div></details></form>`;
  const err=m=>{const x=dlg.querySelector('#lke');x.textContent=m;x.hidden=false},inp=dlg.querySelector('#lkp');let busy=false;
  dlg.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const w=wait();if(w>0)return err(`جربت كتير. استنى ${n(w)} ثانية`);busy=true;let ok=false;try{ok=await check(inp.value)}catch(x){}busy=false;if(ok)return open();fail();inp.value='';err('كلمة السر غلط');inp.focus()});
- // لازم الملف يكون فيه أغلب العملاء والموردين اللي على الجهاز
+ // لازم الملف يكون فيه أغلب الزباين والموردين اللي على الجهاز
  dlg.querySelector('#lkf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let a;try{a=JSON.parse(await f.text())}catch(x){}
   const mine=Object.values(S.R).filter(r=>'cs'.includes(r.k)),ids=new Set(Array.isArray(a)?a.map(r=>r?.id):[]),hit=mine.filter(r=>ids.has(r.id)).length;
   if(!mine.length||hit*2<mine.length||!hit){e.target.value='';return err('الملف ده مش نسخة من الحسابات اللي هنا')}clear();open();forgot()});

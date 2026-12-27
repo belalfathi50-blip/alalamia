@@ -95,3 +95,4 @@ th{background:#14213d;color:#fff}
 @media(min-width:1000px){.fab{border-top:0}nav a[aria-current]{background:#ffc531}}
 .lab{font-size:18px;font-weight:600;margin-top:12px}.big{font-size:44px;margin-top:0;line-height:1.35}.big small{font-size:20px;font-weight:600}header .sub{font-size:16px}header .own{font-size:16px;margin-top:0}
 .do{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.do>*{min-height:64px;font-size:18px;font-weight:600}
+.menu button{display:flex;justify-content:space-between;align-items:center;min-height:60px;padding:0;border-radius:0;border-bottom:1.5px solid var(--line);font-weight:600}.menu button::after{content:"›";font-size:24px;color:var(--mut);margin-inline-start:10px}

@@ -3,17 +3,17 @@ import{$,S,n,qf,no,fd,ds,dn,lat,r2,tx,today,sum}from'./core.js';
 import*as L from'./ledger.js';
 import{toast}from'./app.js';
 // بيانات الشغل بتتكتب من الإعدادات، وبتظهر في الصفحة الرئيسية والفواتير وواتساب
-export const biz=()=>({name:'مهدي للأسماك',own:'',place:'سمك طازة جملة، سوق العبور',tel:'',wap:'',...S.R.biz});
+export const biz=()=>({name:'مهدي للأسماك',own:'',place:'تاجر سمك جملة، سوق العبور',tel:'',wap:'',...S.R.biz});
 const top=()=>{const b=biz();return[`*${b.name}*`,...(b.own?[b.own]:[]),...(b.place?[b.place]:[])]},
 END=()=>{const b=biz();return b.tel||b.wap?['',`للتواصل مع ${b.own||b.name}:`,...(b.tel?[`تليفون: ${b.tel}`]:[]),...(b.wap?[`واتساب: ${b.wap}`]:[])]:[]};
 export const MOB=/Android|iPhone|iPad/i.test(navigator.userAgent),TGT=MOB?'':'target="_blank" rel="noopener"',GL=/https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_\-\/]+/,
-isG=c=>c?.to==='g',glink=c=>isG(c)?GL.exec(c.gl||'')?.[0]:null,lbl=c=>isG(c)?'جروب '+(c.grp||c.name):'واتساب',
+isG=c=>c?.to==='g'&&!!(c.grp||c.gl),glink=c=>isG(c)?GL.exec(c.gl||'')?.[0]:null,lbl=c=>isG(c)?'جروب '+(c.grp||c.name):'واتساب',
 mul=l=>n(l.p)+'\u200e×\u200e'+qf(l.q)+(l.u&&l.u!=='kg'?' '+L.UNITS[l.u]:'');
 const sg=x=>(x<0?'− ':'+ ')+n(Math.abs(x));
 // سطور الحساب: [العنوان، القيمة، نوع]
 export function calcRows(v){const{o,pays,after}=L.before(v),T=L.total(v);return[['باقي قديم',n(o)],...pays.map(m=>[`${m.type==='cash'?'تحصيل':L.TYPES[m.type]} ${ds(m.d)}`,sg(L.eff(m)),'red']),
  ...(pays.length?[['الباقي بعد التحصيل',n(after),'s']]:[]),['البيعة الجديدة','+ '+n(T),pays.length?'':'s'],['الإجمالي عليه',n(after+T),'t']]}
-const extra=v=>[...(v.disc?[['خصم','− '+n(v.disc)]]:[]),...(v.fees?[['نقل وتحميل','+ '+n(v.fees)]]:[])];
+const extra=v=>[...(v.disc?[['خصم','− '+n(v.disc)]]:[]),...(v.fees?[['مصاريف زيادة','+ '+n(v.fees)]]:[])];
 export const msg=v=>[...top(),'',`فاتورة رقم ${no(v.no)}: ${S.R[v.t]?.name}`,fd(v.d),'',...v.lines.map(l=>`${l.i}: ${mul(l)}${l.disc?` − خصم ${n(l.disc)}`:''} = ${n(L.lineNet(l))}`),...extra(v).map(x=>x[0]+': '+x[1]),'',...calcRows(v).map(([a,b,c])=>c==='t'?`*الإجمالي: ${b} جنيه*`:`${a}: ${b}`),...(v.due?[`ميعاد السداد: ${ds(v.due)}`]:[]),...(v.note?['',v.note]:[]),...END()].join('\n');
 const around=m=>{const r=L.statement(m.t,'','').rows.find(x=>x.e.id===m.id);return{b:r2(r.run-L.eff(m)),a:r.run}};
 const mtitle=m=>m.type==='cash'||m.type==='bank'?'إيصال استلام':'إشعار '+L.TYPES[m.type];
@@ -71,12 +71,12 @@ export async function sharePdf(D,name,done){let f;try{f=new File([pdf(D)],name+'
 export function save(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 export async function print(D){const el=$('print');el.innerHTML='';for(const c of render(D)){const i=new Image();i.src=c.toDataURL('image/jpeg',.9);el.append(i);await i.decode().catch(()=>{})}window.print()}
 
-export const vdoc=v=>{const i=L.inv(v);return{title:`فاتورة رقم ${no(v.no)}${v.void?' (ملغية)':''}`,meta:[['العميل',S.R[v.t]?.name||''],['التاريخ',fd(v.d)],...(v.due?[['ميعاد السداد',fd(v.due)]]:[])],
+export const vdoc=v=>{const i=L.inv(v);return{title:`فاتورة رقم ${no(v.no)}${v.void?' (ملغية)':''}`,meta:[['الزبون',S.R[v.t]?.name||''],['التاريخ',fd(v.d)],...(v.due?[['ميعاد السداد',fd(v.due)]]:[])],
  cols:[{t:'الصنف',w:3},{t:'السعر',w:1.3,n:1},{t:'الكمية',w:1.6,n:1},...(v.lines.some(l=>l.disc)?[{t:'خصم',w:1.2,n:1}]:[]),{t:'الإجمالي',w:1.7,n:1}],
  rows:v.lines.map(l=>[l.i,n(l.p),qf(l.q)+' '+L.UNITS[l.u||'kg'],...(v.lines.some(l=>l.disc)?[l.disc?n(l.disc):'']:[]),n(L.lineNet(l))]),
  sums:v.void?[['إجمالي الفاتورة',n(L.total(v))]]:[...extra(v),...(extra(v).length?[['إجمالي الفاتورة',n(L.total(v))]]:[]),...calcRows(v)],note:v.note}};
-export const mdoc=m=>{const x=around(m),A=Object.entries(m.alloc||{}).filter(([k])=>S.R[k]);return{title:`${mtitle(m)} رقم ${no(m.no)}`,meta:[['العميل',S.R[m.t]?.name||''],['التاريخ',fd(m.d)],['النوع',L.TYPES[m.type]],...(A.length?[['لفواتير',A.map(([k,a])=>`رقم ${no(S.R[k].no)} (${n(a)})`).join('، ')]]:[])],sums:[['الحساب قبلها',n(x.b)],[L.TYPES[m.type],sg(L.eff(m)),'red'],['الباقي',n(x.a),'t']],note:m.note}};
-export const sdoc=(c,f,t)=>{const s=c.k==='s'?L.sstatement(c.id,f,t):L.statement(c.id,f,t),e2=c.k==='s'?L.seff:L.eff;return{title:'كشف حساب '+(c.k==='s'?'مورد':'عميل'),meta:[['الاسم',c.name],['الفترة',`من ${f?dn(f):'أول الحساب'} إلى ${dn(t||today())}`]],
+export const mdoc=m=>{const x=around(m),A=Object.entries(m.alloc||{}).filter(([k])=>S.R[k]);return{title:`${mtitle(m)} رقم ${no(m.no)}`,meta:[['الزبون',S.R[m.t]?.name||''],['التاريخ',fd(m.d)],['النوع',L.TYPES[m.type]],...(A.length?[['لفواتير',A.map(([k,a])=>`رقم ${no(S.R[k].no)} (${n(a)})`).join('، ')]]:[])],sums:[['الحساب قبلها',n(x.b)],[L.TYPES[m.type],sg(L.eff(m)),'red'],['الباقي',n(x.a),'t']],note:m.note}};
+export const sdoc=(c,f,t)=>{const s=c.k==='s'?L.sstatement(c.id,f,t):L.statement(c.id,f,t),e2=c.k==='s'?L.seff:L.eff;return{title:'كشف حساب '+(c.k==='s'?'مورد':'زبون'),meta:[['الاسم',c.name],['الفترة',`من ${f?dn(f):'أول الحساب'} إلى ${dn(t||today())}`]],
  cols:[{t:'التاريخ',w:1.5},{t:'الحركة',w:2.4},{t:'عليه',w:1.4,n:1},{t:'له',w:1.4,n:1},{t:'الرصيد',w:1.5,n:1}],
  rows:[['','رصيد أول المدة','','',n(s.open)],...s.rows.map(({e,run})=>{const x=e2(e);return[dn(e.d),(e.k==='v'?'فاتورة ':e.k==='b'?'مشتريات ':L.TYPES[e.type]+' ')+no(e.no),x>=0?n(x):'',x<0?n(-x):'',n(run)]})],
  sums:[['الرصيد النهائي',n(s.close),'t']]}};

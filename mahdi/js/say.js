@@ -25,7 +25,7 @@ export function dates(text,today){let s=' '+text+' ';const out=[],T=dt(today),Y=
  if(out.length>1){const a=out[0].r[0],b=out[out.length-1].r[1];range=a<=b?[a,b]:[b,a]}else if(out.length){const o=out[0];range=o.pre==='من'?[o.r[0],today]:['لحد','الي','لغايه'].includes(o.pre)?['',o.r[1]]:o.r}
  return{range,rest:s.replace(/\s+/g,' ').trim()}}
 const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]},sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
-const STOP=new Set('عايز عاوز عايزه هات هاتلي هاتي جيب جيبلي وريني ورينى افتح افتحلي اعرض اعرف شوف طلع طلعلي لي من في ع عند بتاع بتاعت بتاعه كشف كشوف حساب حسابات الحساب حسابه عميل العميل للعميل مورد المورد للمورد تاجر فلان لو سمحت يا انا اللي كام عليه ليه يوم تاريخ بتاريخ الي لحد ل و صفحه خانه'.split(' '));
+const STOP=new Set('عايز عاوز عايزه هات هاتلي هاتي جيب جيبلي وريني ورينى افتح افتحلي اعرض اعرف شوف طلع طلعلي لي من في ع عند بتاع بتاعت بتاعه كشف كشوف حساب حسابات الحساب حسابه عميل العميل للعميل زبون الزبون للزبون مورد المورد للمورد تاجر فلان لو سمحت يا انا اللي كام عليه ليه يوم تاريخ بتاريخ الي لحد ل و صفحه خانه'.split(' '));
 // أقرب أسماء للي اتقال. بيرجع مرتبين، والدرجة من ١
 export function names(rest,kinds,pen=.2){const w=rest.split(' ').filter(x=>x&&!STOP.has(x)),out=[];if(!w.length)return out;
  const forms=x=>{const a=[x];if(/^لل./.test(x))a.push('ال'+x.slice(2),x.slice(2));else if(/^ل../.test(x))a.push(x.slice(1));return a};
@@ -38,10 +38,10 @@ const PAGES=[[/ديون شخصي|الديون/,'pd'],[/مصاريف|مصروف/,
 export function parse(text,today){const s=clean(text);if(!s)return{err:'ما سمعتش حاجة'};
  let m=/فاتور[هة]\s+(?:رقم\s+)?(\d{3,})/.exec(s);if(m){const v=Object.values(S.R).find(r=>r.k==='v'&&r.no===+m[1]);return v?{go:'v/'+v.id,label:'فاتورة '+m[1]}:{err:'مفيش فاتورة رقم '+m[1]}}
  const{range,rest}=dates(s,today);if(/تقفيل/.test(s))return{go:'close',day:range?range[1]:today,label:'التقفيلة'};
- const stmt=/كشف|حساب/.test(rest)||!!range,kinds=/(^| )(ال|لل)?مورد( |$)/.test(rest)?['s']:/(^| )(ال|لل)?عميل( |$)/.test(rest)?['c']:['c','s','p'],
+ const stmt=/كشف|حساب/.test(rest)||!!range,kinds=/(^| )(ال|لل)?مورد( |$)/.test(rest)?['s']:/(^| )(ال|لل)?(عميل|زبون)( |$)/.test(rest)?['c']:['c','s','p'],
  to=r=>r.k==='p'?{go:'pd/'+r.id,label:r.name}:stmt?{go:'st/'+r.id,range,label:'كشف حساب '+r.name}:{go:(r.k==='c'?'c/':'sup/')+r.id,label:r.name},A=names(rest,kinds);
  const pg=PAGES.find(([re])=>re.test(rest));if(pg&&!(A[0]?.v>=.9))return{go:pg[1],range,label:''};
- if(!A.length)return{err:rest.split(' ').some(x=>x&&!STOP.has(x))?'ما لقيتش حد بالاسم ده':'قول اسم العميل أو المورد كمان'};
+ if(!A.length)return{err:rest.split(' ').some(x=>x&&!STOP.has(x))?'ما لقيتش حد بالاسم ده':'قول اسم الزبون أو المورد كمان'};
  const near=A.filter(x=>A[0].v-x.v<.08);if(near.length>1||A[0].v<.75)return{pick:(near.length>1?near:A).slice(0,6).map(x=>({...to(x.r),k:x.r.k,name:x.r.name}))};return to(A[0].r)}
 
 // ===== المساعد: أسئلة بتفتح مكانها، وأوامر تسجيل. vague يعني مش متأكد، فالنموذج بيتفتح للمراجعة بدل ما يتنفذ =====
@@ -84,7 +84,7 @@ export function assist(text,today){const s=clean(text);if(!s)return{err:'ما س
   if(has(/ (صرفت|صرفنا|مصاريف|المصاريف|مصروفات|المصروفات) /))return{ans:`المصاريف ${w} ${g(P().exp)} جنيه`,go:'exp'};
   if(has(/ (حصلت|حصلنا|تحصيل|التحصيل|دخل|دخلي) /))return{ans:`التحصيل ${w} ${g(P().got)} جنيه`,go:'close',day:t};
   if(has(/ (عليا|علينا|موردين|الموردين|للموردين|السوق) /))return{ans:`عليك للموردين ${g(L.stotal().owe)} جنيه`,go:'sup'};
-  if(has(/ (ليا|لينا|عملاء|العملاء|الزباين) /))return{ans:`ليك عند العملاء ${g(sum(L.live('c'),c=>Math.max(0,L.bal(c.id))))} جنيه`,go:'c'}}
+  if(has(/ (ليا|لينا|عملاء|العملاء|الزباين) /))return{ans:`ليك عند الزباين ${g(sum(L.live('c'),c=>Math.max(0,L.bal(c.id))))} جنيه`,go:'c'}}
  // ---- تسجيل ----
  // المسح والإلغاء والتعديل مش بالصوت: بيفتح صفحة صاحب الحساب بس
  if(has(/ (الغي|الغاء|امسح|احذف|شيل|عدل|مش|ما|بلاش|ماتسجلش|متسجلش) /)&&!has(/ (النقديه|الكاش|سعر) /)){const A=who(['c','s','p']);return A.length?choose(A,r=>({go:(r.k==='c'?'c/':r.k==='s'?'sup/':'pd/')+r.id,label:r.name+'. المسح والتعديل بإيدك من هنا'})):{err:'المسح والتعديل بإيدك من صفحة الحساب'}}
